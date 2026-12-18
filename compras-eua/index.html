@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compras EUA Nível Nerd</title>
+<meta name="claude:search" content="Calculadora de compras nos Estados Unidos para clientes no Brasil. A pessoa adiciona produtos com preço em dólar, escolhe entre envio rápido ou caixa coletiva e vê o valor em reais com frete, taxa e impostos de importação estimados, com a economia em relação a comprar no Brasil quando ela existe, depois envia o pedido pelo WhatsApp. Tem atalhos de produtos populares como memória DDR5, SSD, controles e mouse. Visual escuro com verde, de loja gamer; parecido com um simulador de importação ou calculadora de personal shopper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111111;--panel:#1C1C1E;--line:#2E2E31;--ink:#F5F5F7;--mute:#A1A1A6;--g:#3FCF7A;--gd:#0F3D2A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<style>
+.top{background:var(--gd);padding-bottom:clamp(24px,3vw,40px)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand span{color:#B9D6C4;font-weight:500}
+.rate{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-radius:999px;padding:8px 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.dot.live{background:var(--g);box-shadow:0 0 0 4px rgba(63,207,122,.2)}
+.top h1{font-size:clamp(38px,5vw,52px);margin-top:28px}
+.top p{max-width:62ch;margin:8px 0 0;color:#D3E7DA}
+</style>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="var(--g)"/><ellipse cx="17" cy="17" rx="16" ry="5" fill="none" stroke="var(--ink)" stroke-width="2" transform="rotate(-20 17 17)"/></svg>
+      Nível Nerd <span>· Compras EUA</span>
+    </div>
+    <div class="rate"><i class="dot" id="dot"></i><span id="rateTxt">Buscando o dólar…</span></div>
+  </div>
+  <h1>Quanto fica no Brasil</h1>
+  <p>Coloque o preço em dólar de cada produto, escolha o envio e veja quanto fica no Pix. O imposto de importação você paga à parte, na chegada, e a estimativa já aparece aqui.</p>
+</div>
+</header>
+
+<main class="band">
+<style>
+.calc{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.calc{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.sum{position:sticky;top:16px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,24px)}
+.card+.card{margin-top:24px}
+.card h2{font-size:32px}
+.row{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;align-items:end;padding-block:14px;border-bottom:1px solid var(--line)}
+.row label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .f-n{grid-column:span 3}
+.row .x{width:44px;padding:0;background:transparent;color:var(--mute)}
+.cmp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cmp b{color:var(--ink);font-weight:600}
+.vd{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}
+.vd.win{background:rgba(63,207,122,.15);color:var(--g)}
+.vd.lose{background:rgba(255,120,120,.14);color:#FF9A9A}
+.pop{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pop button{font-size:14px;font-weight:500;background:var(--bg)}
+@media(max-width:640px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .f-n{grid-column:1/-1}.row .x{justify-self:end}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.acts .add{flex:1 1 200px;background:transparent;border-style:dashed}
+.acts .rst{background:transparent;color:var(--mute)}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:14px}
+.mode{display:block;position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;background:var(--bg)}
+.mode input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mode.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.mode:focus-within{outline:2px solid var(--g);outline-offset:2px}
+.mode b{display:block;font-size:18px;margin-top:2px}
+.mode em{font-style:normal;font-size:13px;color:var(--g)}
+.mode ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+</style>
+<div class="wrap calc">
+
+  <div>
+    <section class="card" aria-labelledby="h-itens">
+      <h2 id="h-itens">Seus itens</h2>
+      <p class="small" id="demo" style="margin:4px 0 0">Itens de exemplo para você ver como funciona. Troque pelos seus.</p>
+      <div class="pop" id="pop" aria-label="Produtos populares"></div>
+      <p class="small" style="margin:8px 0 0">Preços nos EUA pesquisados em 18/12/2026 (Amazon, Best Buy e Newegg). Podem mudar: confirmo antes da compra.</p>
+      <div id="items"></div>
+      <div class="acts">
+        <button type="button" class="add" id="add">+ Adicionar item</button>
+        <button type="button" class="rst" id="rst">Recomeçar</button>
+      </div>
+      <p class="small" style="margin:10px 0 0">O tipo preenche um peso aproximado. Se souber o peso da caixa do produto, ajuste.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-envio">
+      <h2 id="h-envio">Como quer receber</h2>
+      <div class="modes">
+        <label class="mode" for="m-rapido">
+          <input type="radio" name="modo" id="m-rapido" value="rapido">
+          <em>Mais rápido</em>
+          <b>Envio rápido · DHL</b>
+          <ul>
+            <li>Compro e despacho em até 1 dia útil</li>
+            <li>Chega em cerca de 5 a 10 dias úteis</li>
+            <li>Imposto pago à DHL antes da entrega</li>
+          </ul>
+        </label>
+        <label class="mode" for="m-caixa">
+          <input type="radio" name="modo" id="m-caixa" value="caixa">
+          <em>Mais barato</em>
+          <b>Caixa coletiva · a cada 15 dias</b>
+          <ul>
+            <li id="cx-data">Próxima caixa em breve</li>
+            <li>Vai junto com outros pedidos, frete rateado por peso</li>
+            <li>Retirada em Formosa-GO ou frete nacional à parte</li>
+          </ul>
+        </label>
+      </div>
+      <p class="small" style="margin:10px 0 0">Frete estimado. O valor exato eu confirmo no WhatsApp antes da compra.</p>
+    </section>
+  </div>
+
+  <aside class="card sum" aria-labelledby="h-sum">
+<style>
+.sum h2{font-size:32px}
+.tl{display:block;font-size:13px;color:var(--mute);margin-top:14px}
+.tax{margin-top:16px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.tax span{display:block;font-size:13px;color:var(--mute)}
+.tax strong{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tax p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.tl2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:16px;font-size:15px}
+.tl2 strong{font-size:20px;font-variant-numeric:tabular-nums}
+.big{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(44px,5vw,52px);line-height:1;color:var(--g);font-variant-numeric:tabular-nums}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 8px;background:var(--line);gap:2px}
+.split i{display:block;height:100%;transition:width .3s}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.keys b{font-weight:600}
+.vs{margin-top:16px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.vs strong{display:block;font-size:17px;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.lines{list-style:none;margin:14px 0 0;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lines li span:last-child{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.lines .h{color:var(--mute);font-size:13px;border:0;padding:14px 0 2px}
+.warn{background:#3A1D1D;border:1px solid #6B2B2B;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:15px}
+.go{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;margin-top:18px}
+.wa{background:var(--g);color:#06210F;border-color:var(--g)}
+</style>
+    <h2 id="h-sum">Resumo do pedido</h2>
+    <span class="tl">Você paga no Pix</span>
+    <div class="big" id="agora">R$ 0,00</div>
+    <p class="small" style="margin:6px 0 0">Produto, imposto de venda americano, taxa Nível Nerd e frete.</p>
+    <div class="tax">
+      <span>Imposto de importação · por sua conta, à parte</span>
+      <strong id="cheg">≈ R$ 0,00</strong>
+      <p>Você paga direto na chegada, à DHL ou no Minhas Importações dos Correios. Não está no valor do Pix.</p>
+    </div>
+    <div class="tl2"><span>Custo total estimado, com imposto</span><strong id="total">R$ 0,00</strong></div>
+    <div class="split" aria-hidden="true"><i id="s1" style="background:var(--ink)"></i><i id="s2" style="background:var(--g)"></i><i id="s3" style="background:#6E6E73"></i></div>
+    <div class="keys"><span>Produto <b id="k1">0%</b></span><span style="color:var(--g)">Frete e taxa <b id="k2">0%</b></span><span>Imposto à parte <b id="k3">0%</b></span></div>
+    <div class="vs" id="vs" hidden></div>
+    <ul class="lines" id="lines"></ul>
+    <div class="warn" id="warn" hidden>Acima de US$ 3.000 (produtos + frete) não entra na importação simplificada de pessoa física. Fala comigo no WhatsApp antes de fechar.</div>
+    <div class="go">
+      <a class="btn wa" id="wa" href="#">Enviar pedido no WhatsApp</a>
+      <button type="button" id="copy">Copiar</button>
+    </div>
+    <p class="small" id="copied" style="margin:8px 0 0">Valores estimados. O frete final e os impostos podem variar um pouco: confirmo tudo com você antes da compra.</p>
+  </aside>
+
+</div>
+</main>
+
+<section class="band how">
+<style>
+.how{border-top:1px solid var(--line)}
+.how h2{font-size:clamp(32px,4vw,44px)}
+.steps{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:22px;background:linear-gradient(var(--line),var(--line)) 0 5px/100% 2px no-repeat}
+.step{position:relative;padding-top:24px}
+.step::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;background:var(--g)}
+.step b{display:block;font-size:18px}
+.step p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.rules{display:grid;gap:12px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:22px 0 0;padding:0;list-style:none}
+.rules li{padding-left:20px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;background:var(--g);border-radius:2px}
+.rules b{color:var(--ink)}
+</style>
+<div class="wrap">
+  <h2>Como funciona</h2>
+  <div class="steps">
+    <div class="step"><b>Você monta o pedido</b><p>Coloca os produtos aqui e manda o resumo no WhatsApp.</p></div>
+    <div class="step"><b>Confirmo e você paga no Pix</b><p>Confiro preço, estoque e frete antes de você pagar.</p></div>
+    <div class="step"><b>Compro e despacho</b><p>Em até 1 dia útil no envio rápido, ou na próxima caixa coletiva.</p></div>
+    <div class="step"><b>Imposto na chegada</b><p>Você paga direto à transportadora ou no Minhas Importações dos Correios.</p></div>
+  </div>
+
+  <h2 style="margin-top:clamp(36px,5vw,56px)">Antes de pedir</h2>
+  <ul class="rules">
+    <li><b>Valor declarado real, sempre.</b> Nada de declarar como presente: protege você e o pedido de ficar retido.</li>
+    <li><b>Imposto é por conta do cliente.</b> 60% de Imposto de Importação mais ICMS, sobre produto e frete.</li>
+    <li><b>Bateria só instalada no aparelho.</b> Power bank e bateria avulsa não podem ir no envio.</li>
+    <li><b>Garantia do fabricante nos EUA.</b> Troca ou devolução depois do envio é praticamente impossível.</li>
+    <li><b>Prazos são estimativas.</b> A fiscalização na chegada pode atrasar alguns dias.</li>
+    <li><b>Só produto novo e lacrado.</b> Eletrônico usado ou com defeito não pode ser enviado.</li>
+  </ul>
+</div>
+</section>
+
+<footer class="band" style="border-top:1px solid var(--line);padding-block:28px">
+  <div class="wrap small">Nível Nerd · @nivel__nerd · Pedidos pelo WhatsApp (61) 98502-5075</div>
+</footer>
+
+<script>
+{
+/* ===== Ajustes do Pedro ===== */
+const C={
+  whats:'5561985025075',             // WhatsApp que recebe os pedidos (só números, com DDI 55)
+  reserva:{v:5.78,d:'16/12'},        // dólar usado se a busca ao vivo falhar
+  margemCambio:0,                    // ex.: 0.03 = dólar 3% acima do comercial
+  taxaPct:0.15, taxaMin:10,          // taxa Nível Nerd: 15% dos produtos, mínimo US$ 10
+  salesTax:0.07,                     // imposto de venda nos EUA (~7%)
+  ii:0.60, icms:0.20, limite:3000,   // Imposto de Importação, ICMS (estado mais caro), limite US$
+  rapido:{base:80, kg:20, desp:null},// ESTIMATIVA conservadora (preços públicos de dez/2026): US$ 80 + US$ 20 por kg; trocar pela cotação real da DHL
+  caixa:{kg:9, min:0.5, desp:5, inicio:[2027,0,2], ciclo:15, fim:[2027,1,6]} // PROVISÓRIO: US$ 9/kg; R$ 15 de despacho dividido
+};
+const CATS=[['Mouse',.3],['Teclado',1.2],['Headset',.8],['Controle',.6],['SSD / memória',.15],['Placa de vídeo',2],['Jogo / colecionável',.4],['Outro',.5]];
+// Produtos populares: p = preço nos EUA (US$), b = preço no Brasil à vista no Pix (R$). Pesquisados em 18/12/2026.
+const POP=[
+  {n:'Memória DDR5 32GB 6000MHz',c:4,p:'440',w:'0,15',b:'3499,99'},       // EUA: kits de entrada em dez/2026 · BR: Pichau
+  {n:'SSD WD Black SN850X 1TB',c:4,p:'249,99',w:'0,15',b:'1769,71'},       // EUA: Newegg · BR: KaBuM
+  {n:'Controle Xbox Wireless',c:3,p:'64,99',w:'0,6',b:'399,99'},           // EUA: Best Buy · BR: KaBuM
+  {n:'Controle DualSense PS5',c:3,p:'74',w:'0,6',b:'377,20'},              // EUA: Amazon · BR: KaBuM
+  {n:'Mouse Logitech G Pro X Superlight 2',c:0,p:'129,99',w:'0,3',b:'818,42'} // EUA: Amazon · BR: KaBuM
+];
+/* ============================ */
+
+const K='nn-compras-eua-v1', $=i=>document.getElementById(i);
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const usd=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'});
+const pct=x=>Math.round(x*100)+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{s=String(s??'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)&&n>0?n:0};
+const qty=it=>Math.round(num(it.q))||1;
+const kgTxt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const dm=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const blank=()=>({n:'',c:7,p:'',q:'1',w:'0,5',b:''});
+const demo=()=>({demo:true,modo:'caixa',itens:[{...POP[0],q:'1'},{...POP[3],q:'1'}]});
+
+let S=demo(), rate={v:C.reserva.v,live:false}, last={};
+
+function proxCaixa(){
+  const d=new Date(...C.caixa.inicio), fim=new Date(...C.caixa.fim), h=new Date();
+  h.setHours(0,0,0,0);
+  while(d<h)d.setDate(d.getDate()+C.caixa.ciclo);
+  return d<=fim?d:null;
+}
+
+function rowHTML(it,i){
+  return `<div class="row" data-i="${i}">
+  <div class="f-n"><label for="n${i}">Produto ou link</label><input id="n${i}" data-k="n" value="${esc(it.n)}" placeholder="Ex.: headset HyperX Cloud III"></div>
+  <div class="f-c"><label for="c${i}">Tipo</label><select id="c${i}" data-k="c">${CATS.map((c,j)=>`<option value="${j}"${j==it.c?' selected':''}>${c[0]}</option>`).join('')}</select></div>
+  <button class="x" type="button" data-del="${i}" aria-label="Remover item">✕</button>
+  <div><label for="p${i}">Preço EUA (US$)</label><input id="p${i}" data-k="p" inputmode="decimal" value="${esc(it.p)}" placeholder="0,00"></div>
+  <div><label for="q${i}">Qtd.</label><input id="q${i}" data-k="q" inputmode="numeric" value="${esc(it.q)}"></div>
+  <div><label for="w${i}">Peso (kg)</label><input id="w${i}" data-k="w" inputmode="decimal" value="${esc(it.w)}"></div>
+  <div><label for="b${i}">No Brasil (R$ un.)</label><input id="b${i}" data-k="b" inputmode="decimal" value="${esc(it.b)}" placeholder="opcional"></div>
+  <div class="cmp" id="cmp${i}"></div>
+</div>`;
+}
+
+function msg(r){
+  const itens=S.itens.filter(it=>num(it.p)>0).map(it=>`• ${it.n.trim()||CATS[it.c][0]} — ${qty(it)}x ${usd.format(num(it.p))}`);
+  return ['Olá! Quero fazer um pedido de compras nos EUA:',...itens,'',
+    `Envio: ${S.modo==='rapido'?'Envio rápido (DHL)':'Caixa coletiva'+(r.cx?` (caixa de ${dm(r.cx)})`:'')}`,
+    `Valor no Pix: ${brl.format(r.agora)}`,
+    `Imposto de importação na chegada, por minha conta (estimativa): ${brl.format(r.cheg)}`,
+    `Custo total estimado com imposto: ${brl.format(r.total)}`,
+    `Dólar usado: ${brl.format(r.cot)}`].join('\n');
+}
+
+function calc(){
+  const cot=rate.v*(1+C.margemCambio), rap=S.modo==='rapido', m=rap?C.rapido:C.caixa;
+  let prod=0,kg=0;
+  S.itens.forEach(it=>{const p=num(it.p);if(!p)return;prod+=p*qty(it);kg+=num(it.w)*qty(it)});
+  const on=prod>0;
+  const st=prod*C.salesTax, taxa=on?Math.max(prod*C.taxaPct,C.taxaMin):0;
+  const frete=!on?0:rap?C.rapido.base+C.rapido.kg*Math.ceil(kg*2)/2:C.caixa.kg*Math.max(C.caixa.min,kg);
+  const agora=(prod+st+taxa+frete)*cot;
+  const baseU=prod+st+frete, base=baseU*cot, ii=base*C.ii, icms=(base+ii)*C.icms/(1-C.icms);
+  const desp=on&&m.desp!=null?m.desp:0, cheg=on?ii+icms+desp:0, total=agora+cheg;
+  const cx=proxCaixa();
+  last={agora,cheg,total,cot,cx};
+
+  $('agora').textContent=brl.format(agora);
+  $('cheg').textContent='≈ '+brl.format(cheg);
+  $('total').textContent=brl.format(total);
+  const parts=[(prod+st)*cot,(taxa+frete)*cot,cheg];
+  parts.forEach((v,i)=>{const p=total?v/total*100:0;$('s'+(i+1)).style.width=p+'%';$('k'+(i+1)).textContent=Math.round(p)+'%'});
+
+  const L=[['h','Vai no Pix'],
+    [`Produtos (${usd.format(prod)})`,prod*cot],
+    [`Imposto de venda nos EUA (~${pct(C.salesTax)})`,st*cot],
+    [`Taxa Nível Nerd (${pct(C.taxaPct)}, mín. ${usd.format(C.taxaMin)})`,taxa*cot],
+    [`Frete ${rap?'DHL':'da caixa'} (${kgTxt(kg)} kg)`,frete*cot],
+    ['h','À parte, na chegada · por sua conta (estimativa)'],
+    [`Imposto de Importação (${pct(C.ii)})`,ii],
+    [`ICMS (até ${pct(C.icms)}, varia por estado)`,icms],
+    [rap?'Taxa da DHL na liberação':'Despacho postal (sua parte)',m.desp==null?'a confirmar':desp]];
+  $('lines').innerHTML=L.map(([a,b])=>a==='h'?`<li class="h"><span>${b}</span></li>`:`<li><span>${esc(a)}</span><span>${typeof b==='number'?brl.format(b):b}</span></li>`).join('');
+
+  // comparação item a item: cada item leva sua parte da taxa, do frete (por peso) e dos impostos
+  const k=C.icms/(1-C.icms);
+  let bTot=0,iTot=0;
+  S.itens.forEach((it,i)=>{
+    const el=$('cmp'+i); if(!el)return;
+    const p=num(it.p); if(!p){el.innerHTML='';return}
+    const q=qty(it), pi=p*q, ki=num(it.w)*q;
+    const fi=kg>0?frete*ki/kg:frete*pi/prod, ti=taxa*pi/prod, si=pi*C.salesTax;
+    const bi=(pi+si+fi)*cot, pix=(pi+si+ti+fi)*cot, imp=pix+bi*C.ii+bi*(1+C.ii)*k+desp*pi/prod;
+    const br=num(it.b)*q;
+    let h=`<span>No Pix <b>${brl.format(pix)}</b></span><span>+ imposto ≈ <b>${brl.format(imp-pix)}</b></span>`;
+    // a comparação só aparece quando importar compensa mesmo com o imposto
+    if(br&&br>=imp){
+      bTot+=br; iTot+=imp; const d=br-imp;
+      h+=`<span>No Brasil <b>${brl.format(br)}</b></span><span class="vd win">Com imposto, economia de ${brl.format(d)} (${Math.round(d/br*100)}%)</span>`;
+    }
+    el.innerHTML=h;
+  });
+  const vs=$('vs'), dv=bTot-iTot;
+  vs.hidden=!bTot;
+  if(bTot)vs.innerHTML=`<span class="small">Comparando com comprar no Brasil</span><strong>Pix + imposto ${brl.format(iTot)} · No Brasil ${brl.format(bTot)}</strong><span class="vd win">Você economiza ${brl.format(dv)}</span>`;
+
+  $('warn').hidden=baseU<=C.limite;
+  $('cx-data').textContent=cx?`Próxima caixa sai em ${dm(cx)} (pedidos até ${dm(new Date(cx.getTime()-864e5))})`:'Caixas desta temporada encerradas';
+  $('wa').href='https://wa.me/'+C.whats+'?text='+encodeURIComponent(msg(last));
+  $('demo').hidden=!S.demo;
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+}
+
+function draw(){
+  $('items').innerHTML=S.itens.map(rowHTML).join('');
+  ['rapido','caixa'].forEach(k=>{$('m-'+k).checked=S.modo===k;$('m-'+k).closest('.mode').classList.toggle('on',S.modo===k)});
+  calc();
+}
+
+function showRate(){
+  $('dot').className='dot'+(rate.live?' live':'');
+  $('rateTxt').textContent=rate.live?`Dólar agora ${brl.format(rate.v)} · ${rate.t}`:`Dólar de referência ${brl.format(rate.v)} · ${C.reserva.d}`;
+}
+
+const sig=()=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(6000):undefined;
+const fontes=[
+  async()=>{const j=await(await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL',{signal:sig()})).json();return{v:+j.USDBRL.bid,t:'atualizado '+String(j.USDBRL.create_date).slice(11,16)}},
+  async()=>{const j=await(await fetch('https://open.er-api.com/v6/latest/USD',{signal:sig()})).json();return{v:+j.rates.BRL,t:'cotação do dia'}}
+];
+async function getRate(){
+  for(const f of fontes){
+    try{const r=await f();if(r.v>3&&r.v<20){rate={...r,live:true};showRate();calc();return true}}catch(e){}
+  }
+  showRate();return false;
+}
+
+const onEdit=e=>{
+  const t=e.target, r=t.closest('.row'); if(!r||!t.dataset.k)return;
+  const i=+r.dataset.i, it=S.itens[i]; if(!it)return;
+  it[t.dataset.k]=t.value; S.demo=false;
+  if(t.dataset.k==='c'){it.c=+t.value;it.w=String(CATS[it.c][1]).replace('.',',');$('w'+i).value=it.w}
+  calc();
+};
+$('items').addEventListener('input',onEdit);
+$('items').addEventListener('change',onEdit);
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]'); if(!b)return;
+  S.itens.splice(+b.dataset.del,1); S.demo=false;
+  if(!S.itens.length)S.itens.push(blank());
+  draw();
+});
+$('pop').innerHTML=POP.map((x,j)=>`<button type="button" data-pop="${j}">+ ${esc(x.n)}</button>`).join('');
+$('pop').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pop]'); if(!b)return;
+  if(S.demo)S.itens=[];
+  S.demo=false; S.itens.push({...POP[+b.dataset.pop],q:'1'}); draw();
+});
+$('add').addEventListener('click',()=>{S.itens.push(blank());S.demo=false;draw();$('n'+(S.itens.length-1)).focus()});
+$('rst').addEventListener('click',()=>{S={demo:false,modo:S.modo,itens:[blank()]};draw();$('n0').focus()});
+document.querySelectorAll('input[name=modo]').forEach(x=>x.addEventListener('change',()=>{S.modo=x.value;draw()}));
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(msg(last));$('copied').textContent='Resumo copiado. Cole no WhatsApp: (61) 98502-5075.'}
+  catch(e){$('copied').textContent='Não deu para copiar aqui. Use o botão do WhatsApp.'}
+});
+
+function start(d){
+  // um exemplo antigo salvo é trocado pelo exemplo novo; pedidos de verdade ficam como estão
+  if(d&&Array.isArray(d.itens)&&!d.demo)S=d;
+  else try{const x=JSON.parse(localStorage.getItem(K));if(x&&Array.isArray(x.itens)&&x.itens.length&&!x.demo)S=x}catch(e){}
+  draw(); showRate();
+  getRate().then(ok=>{if(ok)setInterval(getRate,60000)});
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
