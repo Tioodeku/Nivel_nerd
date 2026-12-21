@@ -46,7 +46,7 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
     <div class="rate"><i class="dot" id="dot"></i><span id="rateTxt">Buscando o dólar…</span></div>
   </div>
   <h1>Quanto fica no Brasil</h1>
-  <p>Coloque o preço em dólar de cada produto, escolha o envio e veja quanto fica no Pix. O imposto de importação você paga à parte, na chegada, e a estimativa já aparece aqui.</p>
+  <p>Coloque o preço em dólar e veja a conta passo a passo: o dólar convertido, com a taxa de 15%, quanto você paga no Pix e quanto fica com o imposto de importação. Coloque também o preço no Brasil para saber se compensa.</p>
 </div>
 </header>
 
@@ -61,8 +61,20 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
 .row label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .f-n{grid-column:span 3}
 .row .x{width:44px;padding:0;background:transparent;color:var(--mute)}
-.cmp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-.cmp b{color:var(--ink);font-weight:600}
+.cmp{grid-column:1/-1;display:grid;gap:8px}
+.cmp:empty{display:none}
+.lad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.lad li{background:var(--bg);border-radius:10px;padding:8px 10px;position:relative}
+.lad span{display:block;font-size:12px;line-height:1.3;color:var(--mute)}
+.lad b{display:block;font-size:17px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.lad .pix b{color:var(--g)}
+.lad .fin{box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:640px){.lad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.verd{margin:0;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.45}
+.verd b{font-weight:700}
+.verd.win{background:rgba(63,207,122,.12);color:#8EE8B3}
+.verd.lose{background:rgba(255,120,120,.10);color:#FFB3B3}
+.verd.tip{background:transparent;padding:0 2px;color:var(--mute);font-size:13px}
 .vd{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}
 .vd.win{background:rgba(63,207,122,.15);color:var(--g)}
 .vd.lose{background:rgba(255,120,120,.14);color:#FF9A9A}
@@ -86,7 +98,7 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
   <div>
     <section class="card" aria-labelledby="h-itens">
       <h2 id="h-itens">Seus itens</h2>
-      <p class="small" id="demo" style="margin:4px 0 0">Itens de exemplo para você ver como funciona. Troque pelos seus.</p>
+      <p class="small" id="demo" style="margin:4px 0 0">Item de exemplo para você ver como funciona. Troque pelo seu.</p>
       <div class="pop" id="pop" aria-label="Produtos populares"></div>
       <p class="small" style="margin:8px 0 0">Preços nos EUA pesquisados em 18/12/2026 (Amazon, Best Buy e Newegg). Podem mudar: confirmo antes da compra.</p>
       <div id="items"></div>
@@ -128,14 +140,24 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
   <aside class="card sum" aria-labelledby="h-sum">
 <style>
 .sum h2{font-size:32px}
+.rc{list-style:none;margin:14px 0 0;padding:0;font-variant-numeric:tabular-nums}
+.rc li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:15px}
+.rc li>span:last-child{text-align:right;white-space:nowrap}
+.rc .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font-size:12px;font-weight:700;margin-right:8px;flex:none}
+.rc .add{color:var(--mute);padding-left:30px}
+.rc .add small{display:block;font-size:12px}
+.rc .st{border-top:1px solid var(--line);font-weight:600;padding-top:10px;margin-top:2px}
+.rc .st>span:first-child{display:flex;align-items:center}
+.rc .st small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.rc .pix,.rc .fin{flex-direction:column;align-items:stretch;gap:4px}
+.rc .pix>strong,.rc .fin>strong{text-align:right}
+.rc .pix{background:var(--gd);border-radius:12px;padding:12px 14px;margin:8px 0;border:0}
+.rc .pix .n{background:var(--g);color:#06210F}
+.rc .pix strong{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(40px,5vw,48px);line-height:1;color:var(--g);font-weight:400}
+.rc .fin{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:8px;border:0}
+.rc .fin strong{font-size:22px}
+.rc .fin small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .tl{display:block;font-size:13px;color:var(--mute);margin-top:14px}
-.tax{margin-top:16px;background:var(--bg);border-radius:12px;padding:12px 14px}
-.tax span{display:block;font-size:13px;color:var(--mute)}
-.tax strong{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
-.tax p{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.tl2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:16px;font-size:15px}
-.tl2 strong{font-size:20px;font-variant-numeric:tabular-nums}
-.big{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(44px,5vw,52px);line-height:1;color:var(--g);font-variant-numeric:tabular-nums}
 .split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 8px;background:var(--line);gap:2px}
 .split i{display:block;height:100%;transition:width .3s}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
@@ -151,19 +173,12 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
 .wa{background:var(--g);color:#06210F;border-color:var(--g)}
 </style>
     <h2 id="h-sum">Resumo do pedido</h2>
-    <span class="tl">Você paga no Pix</span>
-    <div class="big" id="agora">R$ 0,00</div>
-    <p class="small" style="margin:6px 0 0">Produto, imposto de venda americano, taxa Nível Nerd e frete.</p>
-    <div class="tax">
-      <span>Imposto de importação · por sua conta, à parte</span>
-      <strong id="cheg">≈ R$ 0,00</strong>
-      <p>Você paga direto na chegada, à DHL ou no Minhas Importações dos Correios. Não está no valor do Pix.</p>
-    </div>
-    <div class="tl2"><span>Custo total estimado, com imposto</span><strong id="total">R$ 0,00</strong></div>
+    <p class="small" style="margin:4px 0 0">A conta passo a passo, do dólar até o custo final.</p>
+    <ol class="rc" id="rc"></ol>
+    <span class="tl">Para onde vai o dinheiro</span>
     <div class="split" aria-hidden="true"><i id="s1" style="background:var(--ink)"></i><i id="s2" style="background:var(--g)"></i><i id="s3" style="background:#6E6E73"></i></div>
-    <div class="keys"><span>Produto <b id="k1">0%</b></span><span style="color:var(--g)">Frete e taxa <b id="k2">0%</b></span><span>Imposto à parte <b id="k3">0%</b></span></div>
+    <div class="keys"><span>Produto <b id="k1">0%</b></span><span style="color:var(--g)">Taxa e frete <b id="k2">0%</b></span><span>Imposto de importação <b id="k3">0%</b></span></div>
     <div class="vs" id="vs" hidden></div>
-    <ul class="lines" id="lines"></ul>
     <div class="warn" id="warn" hidden>Acima de US$ 3.000 (produtos + frete) não entra na importação simplificada de pessoa física. Fala comigo no WhatsApp antes de fechar.</div>
     <div class="go">
       <a class="btn wa" id="wa" href="#">Enviar pedido no WhatsApp</a>
@@ -201,7 +216,7 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
   <h2 style="margin-top:clamp(36px,5vw,56px)">Antes de pedir</h2>
   <ul class="rules">
     <li><b>Valor declarado real, sempre.</b> Nada de declarar como presente: protege você e o pedido de ficar retido.</li>
-    <li><b>Imposto é por conta do cliente.</b> 60% de Imposto de Importação mais ICMS, sobre produto e frete.</li>
+    <li><b>Imposto é por conta do cliente.</b> 60% de Imposto de Importação mais ICMS, sobre produto e frete. Na prática, quase dobra o valor: por isso compare sempre o custo final com imposto com o preço do Brasil.</li>
     <li><b>Bateria só instalada no aparelho.</b> Power bank e bateria avulsa não podem ir no envio.</li>
     <li><b>Garantia do fabricante nos EUA.</b> Troca ou devolução depois do envio é praticamente impossível.</li>
     <li><b>Prazos são estimativas.</b> A fiscalização na chegada pode atrasar alguns dias.</li>
@@ -219,7 +234,7 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
 /* ===== Ajustes do Pedro ===== */
 const C={
   whats:'5561985025075',             // WhatsApp que recebe os pedidos (só números, com DDI 55)
-  reserva:{v:5.78,d:'16/12'},        // dólar usado se a busca ao vivo falhar
+  reserva:{v:5.68,d:'21/12'},        // dólar usado se a busca ao vivo falhar
   margemCambio:0,                    // ex.: 0.03 = dólar 3% acima do comercial
   taxaPct:0.15, taxaMin:10,          // taxa Nível Nerd: 15% dos produtos, mínimo US$ 10
   salesTax:0.07,                     // imposto de venda nos EUA (~7%)
@@ -234,7 +249,7 @@ const POP=[
   {n:'SSD WD Black SN850X 1TB',c:4,p:'249,99',w:'0,15',b:'1769,71'},       // EUA: Newegg · BR: KaBuM
   {n:'Controle Xbox Wireless',c:3,p:'64,99',w:'0,6',b:'399,99'},           // EUA: Best Buy · BR: KaBuM
   {n:'Controle DualSense PS5',c:3,p:'74',w:'0,6',b:'377,20'},              // EUA: Amazon · BR: KaBuM
-  {n:'Mouse Logitech G Pro X Superlight 2',c:0,p:'129,99',w:'0,3',b:'818,42'} // EUA: Amazon · BR: KaBuM
+  {n:'Mouse Logitech G Pro X Superlight 2',c:0,p:'129,99',w:'0,3',b:'549,99'} // EUA: Amazon · BR: menor preço no Buscapé em 21/12/2026
 ];
 /* ============================ */
 
@@ -248,7 +263,7 @@ const qty=it=>Math.round(num(it.q))||1;
 const kgTxt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const dm=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 const blank=()=>({n:'',c:7,p:'',q:'1',w:'0,5',b:''});
-const demo=()=>({demo:true,modo:'caixa',itens:[{...POP[0],q:'1'},{...POP[3],q:'1'}]});
+const demo=()=>({demo:true,modo:'caixa',itens:[{...POP[4],b:'',q:'1'}]});
 
 let S=demo(), rate={v:C.reserva.v,live:false}, last={};
 
@@ -276,10 +291,25 @@ function msg(r){
   const itens=S.itens.filter(it=>num(it.p)>0).map(it=>`• ${it.n.trim()||CATS[it.c][0]} — ${qty(it)}x ${usd.format(num(it.p))}`);
   return ['Olá! Quero fazer um pedido de compras nos EUA:',...itens,'',
     `Envio: ${S.modo==='rapido'?'Envio rápido (DHL)':'Caixa coletiva'+(r.cx?` (caixa de ${dm(r.cx)})`:'')}`,
+    `Dólar + taxa Nível Nerd: ${brl.format(r.d15)}`,
     `Valor no Pix: ${brl.format(r.agora)}`,
     `Imposto de importação na chegada, por minha conta (estimativa): ${brl.format(r.cheg)}`,
     `Custo total estimado com imposto: ${brl.format(r.total)}`,
     `Dólar usado: ${brl.format(r.cot)}`].join('\n');
+}
+
+// custo de um item sozinho no pedido (para achar o preço máximo nos EUA que ainda compensa)
+function sozinho(p,q,w,cot,rap,m){
+  const prod=p*q, kg=w*q, st=prod*C.salesTax, taxa=Math.max(prod*C.taxaPct,C.taxaMin);
+  const frete=rap?C.rapido.base+C.rapido.kg*Math.ceil(kg*2)/2:C.caixa.kg*Math.max(C.caixa.min,kg);
+  const base=(prod+st+frete)*cot, ii=base*C.ii, icms=(base+ii)*C.icms/(1-C.icms);
+  return (prod+st+taxa+frete)*cot+ii+icms+(m.desp??0);
+}
+function teto(br,q,w,cot,rap,m){
+  if(sozinho(0.01,q,w,cot,rap,m)>br)return 0;
+  let lo=0,hi=50000;
+  for(let i=0;i<50;i++){const x=(lo+hi)/2;if(sozinho(x,q,w,cot,rap,m)<=br)lo=x;else hi=x}
+  return Math.floor(lo);
 }
 
 function calc(){
@@ -289,32 +319,34 @@ function calc(){
   const on=prod>0;
   const st=prod*C.salesTax, taxa=on?Math.max(prod*C.taxaPct,C.taxaMin):0;
   const frete=!on?0:rap?C.rapido.base+C.rapido.kg*Math.ceil(kg*2)/2:C.caixa.kg*Math.max(C.caixa.min,kg);
-  const agora=(prod+st+taxa+frete)*cot;
+  const agora=(prod+st+taxa+frete)*cot, d15=(prod+taxa)*cot;
   const baseU=prod+st+frete, base=baseU*cot, ii=base*C.ii, icms=(base+ii)*C.icms/(1-C.icms);
   const desp=on&&m.desp!=null?m.desp:0, cheg=on?ii+icms+desp:0, total=agora+cheg;
   const cx=proxCaixa();
-  last={agora,cheg,total,cot,cx};
+  last={agora,cheg,total,cot,cx,d15};
 
-  $('agora').textContent=brl.format(agora);
-  $('cheg').textContent='≈ '+brl.format(cheg);
-  $('total').textContent=brl.format(total);
+  const minimo=on&&prod*C.taxaPct<C.taxaMin;
+  const R=(a,b,c='add')=>`<li class="${c}"><span>${a}</span><span>${b}</span></li>`;
+  const N=(n,t)=>`<i class="n" aria-hidden="true">${n}</i>${t}`;
+  $('rc').innerHTML=[
+    R(N(1,`<span>Preço em dólar convertido<small>${usd.format(prod)} × dólar ${brl.format(cot)}</small></span>`),brl.format(prod*cot),'st'),
+    R(`+ Taxa Nível Nerd (${minimo?`mínimo de ${usd.format(C.taxaMin)}`:pct(C.taxaPct)})`,brl.format(taxa*cot)),
+    R(N(2,`Dólar + taxa Nível Nerd`),brl.format(d15),'st'),
+    R(`+ Imposto de venda nos EUA (~${pct(C.salesTax)})`,brl.format(st*cot)),
+    R(`+ Frete ${rap?'DHL':'da caixa coletiva'} (${kgTxt(kg)} kg${!rap&&on&&kg<C.caixa.min?`, cobra mínimo de ${kgTxt(C.caixa.min)} kg`:''})`,brl.format(frete*cot)),
+    `<li class="pix"><span>${N(3,'Você paga no Pix')}</span><strong>${brl.format(agora)}</strong></li>`,
+    R(`+ Imposto de Importação (${pct(C.ii)})<small>sobre produto + imposto dos EUA + frete</small>`,brl.format(ii)),
+    R(`+ ICMS (até ${pct(C.icms)}, varia por estado)`,brl.format(icms)),
+    R(`+ ${rap?'Taxa da DHL na liberação':'Despacho postal'}`,m.desp==null?'a confirmar':brl.format(desp)),
+    `<li class="fin"><span>${N(4,'Custo final, com imposto')}<small>O imposto você paga na chegada, à ${rap?'DHL':'transportadora ou no Minhas Importações'}. Não vai no Pix.</small></span><strong>${brl.format(total)}</strong></li>`
+  ].join('');
+
   const parts=[(prod+st)*cot,(taxa+frete)*cot,cheg];
   parts.forEach((v,i)=>{const p=total?v/total*100:0;$('s'+(i+1)).style.width=p+'%';$('k'+(i+1)).textContent=Math.round(p)+'%'});
 
-  const L=[['h','Vai no Pix'],
-    [`Produtos (${usd.format(prod)})`,prod*cot],
-    [`Imposto de venda nos EUA (~${pct(C.salesTax)})`,st*cot],
-    [`Taxa Nível Nerd (${pct(C.taxaPct)}, mín. ${usd.format(C.taxaMin)})`,taxa*cot],
-    [`Frete ${rap?'DHL':'da caixa'} (${kgTxt(kg)} kg)`,frete*cot],
-    ['h','À parte, na chegada · por sua conta (estimativa)'],
-    [`Imposto de Importação (${pct(C.ii)})`,ii],
-    [`ICMS (até ${pct(C.icms)}, varia por estado)`,icms],
-    [rap?'Taxa da DHL na liberação':'Despacho postal (sua parte)',m.desp==null?'a confirmar':desp]];
-  $('lines').innerHTML=L.map(([a,b])=>a==='h'?`<li class="h"><span>${b}</span></li>`:`<li><span>${esc(a)}</span><span>${typeof b==='number'?brl.format(b):b}</span></li>`).join('');
-
-  // comparação item a item: cada item leva sua parte da taxa, do frete (por peso) e dos impostos
+  // item a item: cada item leva sua parte da taxa, do frete (por peso) e dos impostos
   const k=C.icms/(1-C.icms);
-  let bTot=0,iTot=0;
+  let bTot=0,iTot=0,nB=0;
   S.itens.forEach((it,i)=>{
     const el=$('cmp'+i); if(!el)return;
     const p=num(it.p); if(!p){el.innerHTML='';return}
@@ -322,17 +354,24 @@ function calc(){
     const fi=kg>0?frete*ki/kg:frete*pi/prod, ti=taxa*pi/prod, si=pi*C.salesTax;
     const bi=(pi+si+fi)*cot, pix=(pi+si+ti+fi)*cot, imp=pix+bi*C.ii+bi*(1+C.ii)*k+desp*pi/prod;
     const br=num(it.b)*q;
-    let h=`<span>No Pix <b>${brl.format(pix)}</b></span><span>+ imposto ≈ <b>${brl.format(imp-pix)}</b></span>`;
-    // a comparação só aparece quando importar compensa mesmo com o imposto
-    if(br&&br>=imp){
-      bTot+=br; iTot+=imp; const d=br-imp;
-      h+=`<span>No Brasil <b>${brl.format(br)}</b></span><span class="vd win">Com imposto, economia de ${brl.format(d)} (${Math.round(d/br*100)}%)</span>`;
-    }
+    const cel=(c,a,b)=>`<li class="${c}"><span>${a}</span><b>${brl.format(b)}</b></li>`;
+    let h=`<ol class="lad">${cel('','1 · Dólar convertido',pi*cot)}${cel('','2 · Dólar + taxa',(pi+ti)*cot)}${cel('pix','3 · No Pix',pix)}${cel('fin','4 · Com imposto',imp)}</ol>`;
+    if(br){
+      bTot+=br; iTot+=imp; nB++;
+      const d=br-imp;
+      if(d>=0)h+=`<p class="verd win">✓ <b>Compensa.</b> No Brasil sai ${brl.format(br)}; importando, com imposto, ${brl.format(imp)}. Economia de <b>${brl.format(d)}</b> (${Math.round(d/br*100)}%).</p>`;
+      else{
+        const t=teto(num(it.b)*q,q,num(it.w),cot,rap,m);
+        h+=`<p class="verd lose">✗ <b>Não compensa.</b> No Brasil sai ${brl.format(br)}; importando, com imposto, ${brl.format(imp)} (${brl.format(-d)} a mais). `+
+          (t>0?`Só compensaria se custasse até <b>${usd.format(t/q)}</b> nos EUA.`:`Nem com desconto grande compensaria nesse envio.`)+`</p>`;
+      }
+    }else h+=`<p class="verd tip">Coloque o preço no Brasil para ver se compensa.</p>`;
     el.innerHTML=h;
   });
   const vs=$('vs'), dv=bTot-iTot;
-  vs.hidden=!bTot;
-  if(bTot)vs.innerHTML=`<span class="small">Comparando com comprar no Brasil</span><strong>Pix + imposto ${brl.format(iTot)} · No Brasil ${brl.format(bTot)}</strong><span class="vd win">Você economiza ${brl.format(dv)}</span>`;
+  vs.hidden=!nB;
+  if(nB)vs.innerHTML=`<span class="small">Comparando com comprar no Brasil${nB<S.itens.filter(it=>num(it.p)).length?' (só os itens com preço do Brasil)':''}</span><strong>Importando, com imposto ${brl.format(iTot)} · No Brasil ${brl.format(bTot)}</strong>`+
+    (dv>=0?`<span class="vd win">Você economiza ${brl.format(dv)}</span>`:`<span class="vd lose">Importar sai ${brl.format(-dv)} mais caro</span>`);
 
   $('warn').hidden=baseU<=C.limite;
   $('cx-data').textContent=cx?`Próxima caixa sai em ${dm(cx)} (pedidos até ${dm(new Date(cx.getTime()-864e5))})`:'Caixas desta temporada encerradas';
